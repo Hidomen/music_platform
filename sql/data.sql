@@ -1,381 +1,158 @@
-USE music_platform;
+DROP SCHEMA IF EXISTS music_platform_norm_study;
+CREATE SCHEMA music_platform_norm_study;
+USE music_platform_norm_study;
 
-1. GENRE (10 rows)
-INSERT INTO genre (id, name) VALUES
-(1, 'Pop'), (2, 'Rock'), (3, 'Jazz'), (4, 'Hip-Hop'), (5, 'Electronic'),
-(6, 'Classical'), (7, 'Indie'), (8, 'R&B'), (9, 'Metal'), (10, 'Ambient');
+CREATE TABLE flat_user_likes (
+    user_id              BIGINT UNSIGNED NOT NULL,
+    user_name            VARCHAR(255) NOT NULL,
+    email                VARCHAR(255) NOT NULL,
+    subscription_plan_id INT UNSIGNED NOT NULL,
+    plan_name            VARCHAR(50) NOT NULL,
+    song_id              BIGINT UNSIGNED NOT NULL,
+    song_name            VARCHAR(50) NOT NULL,
+    length               INT UNSIGNED NOT NULL,
+    album_id             BIGINT UNSIGNED NOT NULL,
+    album_name           VARCHAR(50) NOT NULL,
+    artist_id            BIGINT UNSIGNED NOT NULL,
+    artist_name          VARCHAR(100) NOT NULL,
+    liked_at             DATETIME NOT NULL
+);
 
-2. SUBSCRIPTION_PLANS (4 rows)
-INSERT INTO subscription_plans (subs_id, name) VALUES
-(1, 'Free'), (2, 'Student'), (3, 'Premium Individual'), (4, 'Premium Duo');
+INSERT INTO flat_user_likes VALUES
+(1,  'User_01', 'user01@musicplatform.io', 2, 'Student',            1,  'Song_Track_01', 155, 1,  'Album_Vol_01', 21, 'Artist_Stage_01', '2026-03-10 10:01:00'),
+(1,  'User_01', 'user01@musicplatform.io', 2, 'Student',            9,  'Song_Track_09', 195, 5,  'Album_Vol_05', 25, 'Artist_Stage_05', '2026-03-10 10:16:00'),
+(2,  'User_02', 'user02@musicplatform.io', 3, 'Premium Individual', 2,  'Song_Track_02', 160, 1,  'Album_Vol_01', 21, 'Artist_Stage_01', '2026-03-10 10:02:00'),
+(2,  'User_02', 'user02@musicplatform.io', 3, 'Premium Individual', 10, 'Song_Track_10', 200, 5,  'Album_Vol_05', 25, 'Artist_Stage_05', '2026-03-10 10:17:00'),
+(3,  'User_03', 'user03@musicplatform.io', 4, 'Premium Duo',        3,  'Song_Track_03', 165, 2,  'Album_Vol_02', 22, 'Artist_Stage_02', '2026-03-10 10:03:00'),
+(3,  'User_03', 'user03@musicplatform.io', 4, 'Premium Duo',        11, 'Song_Track_11', 205, 6,  'Album_Vol_06', 26, 'Artist_Stage_06', '2026-03-10 10:18:00'),
+(4,  'User_04', 'user04@musicplatform.io', 1, 'Free',               4,  'Song_Track_04', 170, 2,  'Album_Vol_02', 22, 'Artist_Stage_02', '2026-03-10 10:04:00'),
+(4,  'User_04', 'user04@musicplatform.io', 1, 'Free',               12, 'Song_Track_12', 210, 6,  'Album_Vol_06', 26, 'Artist_Stage_06', '2026-03-10 10:19:00'),
+(5,  'User_05', 'user05@musicplatform.io', 2, 'Student',            5,  'Song_Track_05', 175, 3,  'Album_Vol_03', 23, 'Artist_Stage_03', '2026-03-10 10:05:00'),
+(5,  'User_05', 'user05@musicplatform.io', 2, 'Student',            13, 'Song_Track_13', 215, 7,  'Album_Vol_07', 27, 'Artist_Stage_07', '2026-03-10 10:20:00'),
+(6,  'User_06', 'user06@musicplatform.io', 3, 'Premium Individual', 6,  'Song_Track_06', 180, 3,  'Album_Vol_03', 23, 'Artist_Stage_03', '2026-03-10 10:06:00'),
+(6,  'User_06', 'user06@musicplatform.io', 3, 'Premium Individual', 14, 'Song_Track_14', 220, 7,  'Album_Vol_07', 27, 'Artist_Stage_07', '2026-03-10 10:21:00'),
+(7,  'User_07', 'user07@musicplatform.io', 4, 'Premium Duo',        7,  'Song_Track_07', 185, 4,  'Album_Vol_04', 24, 'Artist_Stage_04', '2026-03-10 10:07:00'),
+(7,  'User_07', 'user07@musicplatform.io', 4, 'Premium Duo',        15, 'Song_Track_15', 225, 8,  'Album_Vol_08', 28, 'Artist_Stage_08', '2026-03-10 10:22:00'),
+(8,  'User_08', 'user08@musicplatform.io', 1, 'Free',               8,  'Song_Track_08', 190, 4,  'Album_Vol_04', 24, 'Artist_Stage_04', '2026-03-10 10:08:00'),
+(8,  'User_08', 'user08@musicplatform.io', 1, 'Free',               16, 'Song_Track_16', 230, 8,  'Album_Vol_08', 28, 'Artist_Stage_08', '2026-03-10 10:23:00'),
+(9,  'User_09', 'user09@musicplatform.io', 2, 'Student',            9,  'Song_Track_09', 195, 5,  'Album_Vol_05', 25, 'Artist_Stage_05', '2026-03-10 10:09:00'),
+(9,  'User_09', 'user09@musicplatform.io', 2, 'Student',            17, 'Song_Track_17', 235, 9,  'Album_Vol_09', 29, 'Artist_Stage_09', '2026-03-10 10:24:00'),
+(10, 'User_10', 'user10@musicplatform.io', 3, 'Premium Individual', 10, 'Song_Track_10', 200, 5,  'Album_Vol_05', 25, 'Artist_Stage_05', '2026-03-10 10:10:00'),
+(10, 'User_10', 'user10@musicplatform.io', 3, 'Premium Individual', 18, 'Song_Track_18', 240, 9,  'Album_Vol_09', 29, 'Artist_Stage_09', '2026-03-10 10:25:00'),
+(11, 'User_11', 'user11@musicplatform.io', 4, 'Premium Duo',        11, 'Song_Track_11', 205, 6,  'Album_Vol_06', 26, 'Artist_Stage_06', '2026-03-10 10:11:00'),
+(11, 'User_11', 'user11@musicplatform.io', 4, 'Premium Duo',        19, 'Song_Track_19', 245, 10, 'Album_Vol_10', 30, 'Artist_Stage_10', '2026-03-10 10:26:00'),
+(12, 'User_12', 'user12@musicplatform.io', 1, 'Free',               12, 'Song_Track_12', 210, 6,  'Album_Vol_06', 26, 'Artist_Stage_06', '2026-03-10 10:12:00'),
+(12, 'User_12', 'user12@musicplatform.io', 1, 'Free',               20, 'Song_Track_20', 250, 10, 'Album_Vol_10', 30, 'Artist_Stage_10', '2026-03-10 10:27:00');
 
-3. USER (30 rows)
-INSERT INTO user (id, subscription_plan_id, name, email, password_hash, joined_at) VALUES
-(1, 2, 'User_01', 'user01@musicplatform.io', 'hash_pw_01_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 1 DAY)),
-(2, 3, 'User_02', 'user02@musicplatform.io', 'hash_pw_02_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 2 DAY)),
-(3, 4, 'User_03', 'user03@musicplatform.io', 'hash_pw_03_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 3 DAY)),
-(4, 1, 'User_04', 'user04@musicplatform.io', 'hash_pw_04_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 4 DAY)),
-(5, 2, 'User_05', 'user05@musicplatform.io', 'hash_pw_05_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 5 DAY)),
-(6, 3, 'User_06', 'user06@musicplatform.io', 'hash_pw_06_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 6 DAY)),
-(7, 4, 'User_07', 'user07@musicplatform.io', 'hash_pw_07_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 7 DAY)),
-(8, 1, 'User_08', 'user08@musicplatform.io', 'hash_pw_08_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 8 DAY)),
-(9, 2, 'User_09', 'user09@musicplatform.io', 'hash_pw_09_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 9 DAY)),
-(10, 3, 'User_10', 'user10@musicplatform.io', 'hash_pw_10_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 10 DAY)),
-(11, 4, 'User_11', 'user11@musicplatform.io', 'hash_pw_11_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 11 DAY)),
-(12, 1, 'User_12', 'user12@musicplatform.io', 'hash_pw_12_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 12 DAY)),
-(13, 2, 'User_13', 'user13@musicplatform.io', 'hash_pw_13_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 13 DAY)),
-(14, 3, 'User_14', 'user14@musicplatform.io', 'hash_pw_14_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 14 DAY)),
-(15, 4, 'User_15', 'user15@musicplatform.io', 'hash_pw_15_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 15 DAY)),
-(16, 1, 'User_16', 'user16@musicplatform.io', 'hash_pw_16_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 16 DAY)),
-(17, 2, 'User_17', 'user17@musicplatform.io', 'hash_pw_17_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 17 DAY)),
-(18, 3, 'User_18', 'user18@musicplatform.io', 'hash_pw_18_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 18 DAY)),
-(19, 4, 'User_19', 'user19@musicplatform.io', 'hash_pw_19_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 19 DAY)),
-(20, 1, 'User_20', 'user20@musicplatform.io', 'hash_pw_20_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 20 DAY)),
-(21, 2, 'User_21', 'user21@musicplatform.io', 'hash_pw_21_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 21 DAY)),
-(22, 3, 'User_22', 'user22@musicplatform.io', 'hash_pw_22_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 22 DAY)),
-(23, 4, 'User_23', 'user23@musicplatform.io', 'hash_pw_23_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 23 DAY)),
-(24, 1, 'User_24', 'user24@musicplatform.io', 'hash_pw_24_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 24 DAY)),
-(25, 2, 'User_25', 'user25@musicplatform.io', 'hash_pw_25_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 25 DAY)),
-(26, 3, 'User_26', 'user26@musicplatform.io', 'hash_pw_26_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 26 DAY)),
-(27, 4, 'User_27', 'user27@musicplatform.io', 'hash_pw_27_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 27 DAY)),
-(28, 1, 'User_28', 'user28@musicplatform.io', 'hash_pw_28_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 28 DAY)),
-(29, 2, 'User_29', 'user29@musicplatform.io', 'hash_pw_29_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 29 DAY)),
-(30, 3, 'User_30', 'user30@musicplatform.io', 'hash_pw_30_xyz', DATE_ADD('2026-01-01 10:00:00', INTERVAL 30 DAY));
+CREATE TABLE r1_subscription_plans (
+    subs_id INT UNSIGNED PRIMARY KEY,
+    name    VARCHAR(50) NOT NULL UNIQUE
+);
 
--- 4. REGULAR_USER (25 rows)
-INSERT INTO regular_user (user_id) VALUES
-(1),
-(2),
-(3),
-(4),
-(5),
-(6),
-(7),
-(8),
-(9),
-(10),
-(11),
-(12),
-(13),
-(14),
-(15),
-(16),
-(17),
-(18),
-(19),
-(20),
-(21),
-(22),
-(23),
-(24),
-(25);
+CREATE TABLE r2_users (
+    id                   BIGINT UNSIGNED PRIMARY KEY,
+    name                 VARCHAR(255) NOT NULL,
+    email                VARCHAR(255) NOT NULL UNIQUE,
+    subscription_plan_id INT UNSIGNED NOT NULL,
+    FOREIGN KEY (subscription_plan_id) REFERENCES r1_subscription_plans(subs_id)
+);
 
--- 5. ARTIST (10 rows)
-INSERT INTO artist (artist_id, name) VALUES
-(21, 'Artist_Stage_01'),
-(22, 'Artist_Stage_02'),
-(23, 'Artist_Stage_03'),
-(24, 'Artist_Stage_04'),
-(25, 'Artist_Stage_05'),
-(26, 'Artist_Stage_06'),
-(27, 'Artist_Stage_07'),
-(28, 'Artist_Stage_08'),
-(29, 'Artist_Stage_09'),
-(30, 'Artist_Stage_10');
+CREATE TABLE r3_artists (
+    artist_id BIGINT UNSIGNED PRIMARY KEY,
+    name      VARCHAR(100) NOT NULL UNIQUE
+);
 
--- 6. ALBUMS (20 rows)
-INSERT INTO albums (album_id, name, artist_id) VALUES
-(1, 'Album_Vol_01', 21),
-(2, 'Album_Vol_02', 22),
-(3, 'Album_Vol_03', 23),
-(4, 'Album_Vol_04', 24),
-(5, 'Album_Vol_05', 25),
-(6, 'Album_Vol_06', 26),
-(7, 'Album_Vol_07', 27),
-(8, 'Album_Vol_08', 28),
-(9, 'Album_Vol_09', 29),
-(10, 'Album_Vol_10', 30),
-(11, 'Album_Vol_11', 21),
-(12, 'Album_Vol_12', 22),
-(13, 'Album_Vol_13', 23),
-(14, 'Album_Vol_14', 24),
-(15, 'Album_Vol_15', 25),
-(16, 'Album_Vol_16', 26),
-(17, 'Album_Vol_17', 27),
-(18, 'Album_Vol_18', 28),
-(19, 'Album_Vol_19', 29),
-(20, 'Album_Vol_20', 30);
+CREATE TABLE r4_albums (
+    album_id  BIGINT UNSIGNED PRIMARY KEY,
+    name      VARCHAR(50) NOT NULL,
+    artist_id BIGINT UNSIGNED NOT NULL,
+    FOREIGN KEY (artist_id) REFERENCES r3_artists(artist_id)
+);
 
--- 7. SONGS (40 rows)
-INSERT INTO songs (song_id, name, length, album_id) VALUES
-(1, 'Song_Track_01', 155, 1),
-(2, 'Song_Track_02', 160, 1),
-(3, 'Song_Track_03', 165, 2),
-(4, 'Song_Track_04', 170, 2),
-(5, 'Song_Track_05', 175, 3),
-(6, 'Song_Track_06', 180, 3),
-(7, 'Song_Track_07', 185, 4),
-(8, 'Song_Track_08', 190, 4),
-(9, 'Song_Track_09', 195, 5),
-(10, 'Song_Track_10', 200, 5),
-(11, 'Song_Track_11', 205, 6),
-(12, 'Song_Track_12', 210, 6),
-(13, 'Song_Track_13', 215, 7),
-(14, 'Song_Track_14', 220, 7),
-(15, 'Song_Track_15', 225, 8),
-(16, 'Song_Track_16', 230, 8),
-(17, 'Song_Track_17', 235, 9),
-(18, 'Song_Track_18', 240, 9),
-(19, 'Song_Track_19', 245, 10),
-(20, 'Song_Track_20', 250, 10),
-(21, 'Song_Track_21', 255, 11),
-(22, 'Song_Track_22', 260, 11),
-(23, 'Song_Track_23', 265, 12),
-(24, 'Song_Track_24', 270, 12),
-(25, 'Song_Track_25', 275, 13),
-(26, 'Song_Track_26', 280, 13),
-(27, 'Song_Track_27', 285, 14),
-(28, 'Song_Track_28', 290, 14),
-(29, 'Song_Track_29', 295, 15),
-(30, 'Song_Track_30', 300, 15),
-(31, 'Song_Track_31', 305, 16),
-(32, 'Song_Track_32', 310, 16),
-(33, 'Song_Track_33', 315, 17),
-(34, 'Song_Track_34', 320, 17),
-(35, 'Song_Track_35', 325, 18),
-(36, 'Song_Track_36', 330, 18),
-(37, 'Song_Track_37', 335, 19),
-(38, 'Song_Track_38', 340, 19),
-(39, 'Song_Track_39', 345, 20),
-(40, 'Song_Track_40', 350, 20);
+CREATE TABLE r5_songs (
+    song_id  BIGINT UNSIGNED PRIMARY KEY,
+    name     VARCHAR(50) NOT NULL,
+    length   INT UNSIGNED NOT NULL CHECK (length > 0),
+    album_id BIGINT UNSIGNED NOT NULL,
+    FOREIGN KEY (album_id) REFERENCES r4_albums(album_id)
+);
 
--- 8. LYRICS (20 rows)
-INSERT INTO lyrics (song_id, lyrics) VALUES
-(1, 'Lyrics text for Song_Track_01: Verse 1 and Chorus...'),
-(2, 'Lyrics text for Song_Track_02: Verse 1 and Chorus...'),
-(3, 'Lyrics text for Song_Track_03: Verse 1 and Chorus...'),
-(4, 'Lyrics text for Song_Track_04: Verse 1 and Chorus...'),
-(5, 'Lyrics text for Song_Track_05: Verse 1 and Chorus...'),
-(6, 'Lyrics text for Song_Track_06: Verse 1 and Chorus...'),
-(7, 'Lyrics text for Song_Track_07: Verse 1 and Chorus...'),
-(8, 'Lyrics text for Song_Track_08: Verse 1 and Chorus...'),
-(9, 'Lyrics text for Song_Track_09: Verse 1 and Chorus...'),
-(10, 'Lyrics text for Song_Track_10: Verse 1 and Chorus...'),
-(11, 'Lyrics text for Song_Track_11: Verse 1 and Chorus...'),
-(12, 'Lyrics text for Song_Track_12: Verse 1 and Chorus...'),
-(13, 'Lyrics text for Song_Track_13: Verse 1 and Chorus...'),
-(14, 'Lyrics text for Song_Track_14: Verse 1 and Chorus...'),
-(15, 'Lyrics text for Song_Track_15: Verse 1 and Chorus...'),
-(16, 'Lyrics text for Song_Track_16: Verse 1 and Chorus...'),
-(17, 'Lyrics text for Song_Track_17: Verse 1 and Chorus...'),
-(18, 'Lyrics text for Song_Track_18: Verse 1 and Chorus...'),
-(19, 'Lyrics text for Song_Track_19: Verse 1 and Chorus...'),
-(20, 'Lyrics text for Song_Track_20: Verse 1 and Chorus...');
+CREATE TABLE r6_user_likes (
+    user_id  BIGINT UNSIGNED NOT NULL,
+    song_id  BIGINT UNSIGNED NOT NULL,
+    liked_at DATETIME NOT NULL,
+    PRIMARY KEY (user_id, song_id),
+    FOREIGN KEY (user_id) REFERENCES r2_users(id),
+    FOREIGN KEY (song_id) REFERENCES r5_songs(song_id)
+);
 
--- 9. PLAYLISTS (20 rows)
-INSERT INTO playlists (playlist_id, user_id, is_public) VALUES
-(1, 1, 1),
-(2, 2, 1),
-(3, 3, 1),
-(4, 4, 0),
-(5, 5, 1),
-(6, 6, 1),
-(7, 7, 1),
-(8, 8, 0),
-(9, 9, 1),
-(10, 10, 1),
-(11, 11, 1),
-(12, 12, 0),
-(13, 13, 1),
-(14, 14, 1),
-(15, 15, 1),
-(16, 16, 0),
-(17, 17, 1),
-(18, 18, 1),
-(19, 19, 1),
-(20, 20, 0);
+INSERT INTO r1_subscription_plans (subs_id, name)
+SELECT DISTINCT subscription_plan_id, plan_name FROM flat_user_likes;
 
--- 10. USER_FOLLOWS (25 rows)
-INSERT INTO user_follows (follower_id, followed_id, followed_at) VALUES
-(1, 2, DATE_ADD('2026-02-01 12:00:00', INTERVAL 1 HOUR)),
-(2, 3, DATE_ADD('2026-02-01 12:00:00', INTERVAL 2 HOUR)),
-(3, 4, DATE_ADD('2026-02-01 12:00:00', INTERVAL 3 HOUR)),
-(4, 5, DATE_ADD('2026-02-01 12:00:00', INTERVAL 4 HOUR)),
-(5, 6, DATE_ADD('2026-02-01 12:00:00', INTERVAL 5 HOUR)),
-(6, 7, DATE_ADD('2026-02-01 12:00:00', INTERVAL 6 HOUR)),
-(7, 8, DATE_ADD('2026-02-01 12:00:00', INTERVAL 7 HOUR)),
-(8, 9, DATE_ADD('2026-02-01 12:00:00', INTERVAL 8 HOUR)),
-(9, 10, DATE_ADD('2026-02-01 12:00:00', INTERVAL 9 HOUR)),
-(10, 11, DATE_ADD('2026-02-01 12:00:00', INTERVAL 10 HOUR)),
-(11, 12, DATE_ADD('2026-02-01 12:00:00', INTERVAL 11 HOUR)),
-(12, 13, DATE_ADD('2026-02-01 12:00:00', INTERVAL 12 HOUR)),
-(13, 14, DATE_ADD('2026-02-01 12:00:00', INTERVAL 13 HOUR)),
-(14, 15, DATE_ADD('2026-02-01 12:00:00', INTERVAL 14 HOUR)),
-(15, 16, DATE_ADD('2026-02-01 12:00:00', INTERVAL 15 HOUR)),
-(16, 17, DATE_ADD('2026-02-01 12:00:00', INTERVAL 16 HOUR)),
-(17, 18, DATE_ADD('2026-02-01 12:00:00', INTERVAL 17 HOUR)),
-(18, 19, DATE_ADD('2026-02-01 12:00:00', INTERVAL 18 HOUR)),
-(19, 20, DATE_ADD('2026-02-01 12:00:00', INTERVAL 19 HOUR)),
-(20, 21, DATE_ADD('2026-02-01 12:00:00', INTERVAL 20 HOUR)),
-(21, 22, DATE_ADD('2026-02-01 12:00:00', INTERVAL 21 HOUR)),
-(22, 23, DATE_ADD('2026-02-01 12:00:00', INTERVAL 22 HOUR)),
-(23, 24, DATE_ADD('2026-02-01 12:00:00', INTERVAL 23 HOUR)),
-(24, 25, DATE_ADD('2026-02-01 12:00:00', INTERVAL 24 HOUR)),
-(25, 26, DATE_ADD('2026-02-01 12:00:00', INTERVAL 25 HOUR));
+INSERT INTO r2_users (id, name, email, subscription_plan_id)
+SELECT DISTINCT user_id, user_name, email, subscription_plan_id FROM flat_user_likes;
 
--- 11. SONG_GENRES (45 rows)
-INSERT INTO song_genres (song_id, genre_id) VALUES
-(1, 1),
-(1, 2),
-(2, 2),
-(2, 3),
-(3, 3),
-(3, 4),
-(4, 4),
-(4, 5),
-(5, 5),
-(5, 6),
-(6, 6),
-(7, 7),
-(8, 8),
-(9, 9),
-(10, 10),
-(11, 1),
-(12, 2),
-(13, 3),
-(14, 4),
-(15, 5),
-(16, 6),
-(17, 7),
-(18, 8),
-(19, 9),
-(20, 10),
-(21, 1),
-(22, 2),
-(23, 3),
-(24, 4),
-(25, 5),
-(26, 6),
-(27, 7),
-(28, 8),
-(29, 9),
-(30, 10),
-(31, 1),
-(32, 2),
-(33, 3),
-(34, 4),
-(35, 5),
-(36, 6),
-(37, 7),
-(38, 8),
-(39, 9),
-(40, 10);
+INSERT INTO r3_artists (artist_id, name)
+SELECT DISTINCT artist_id, artist_name FROM flat_user_likes;
 
--- 12. PLAYLIST_SONGS (40 rows)
-INSERT INTO playlist_songs (playlist_id, song_id, added_at) VALUES
-(1, 2, DATE_ADD('2026-03-01 09:00:00', INTERVAL 1 MINUTE)),
-(1, 3, DATE_ADD('2026-03-01 09:05:00', INTERVAL 1 MINUTE)),
-(2, 4, DATE_ADD('2026-03-01 09:00:00', INTERVAL 2 MINUTE)),
-(2, 5, DATE_ADD('2026-03-01 09:05:00', INTERVAL 2 MINUTE)),
-(3, 6, DATE_ADD('2026-03-01 09:00:00', INTERVAL 3 MINUTE)),
-(3, 7, DATE_ADD('2026-03-01 09:05:00', INTERVAL 3 MINUTE)),
-(4, 8, DATE_ADD('2026-03-01 09:00:00', INTERVAL 4 MINUTE)),
-(4, 9, DATE_ADD('2026-03-01 09:05:00', INTERVAL 4 MINUTE)),
-(5, 10, DATE_ADD('2026-03-01 09:00:00', INTERVAL 5 MINUTE)),
-(5, 11, DATE_ADD('2026-03-01 09:05:00', INTERVAL 5 MINUTE)),
-(6, 12, DATE_ADD('2026-03-01 09:00:00', INTERVAL 6 MINUTE)),
-(6, 13, DATE_ADD('2026-03-01 09:05:00', INTERVAL 6 MINUTE)),
-(7, 14, DATE_ADD('2026-03-01 09:00:00', INTERVAL 7 MINUTE)),
-(7, 15, DATE_ADD('2026-03-01 09:05:00', INTERVAL 7 MINUTE)),
-(8, 16, DATE_ADD('2026-03-01 09:00:00', INTERVAL 8 MINUTE)),
-(8, 17, DATE_ADD('2026-03-01 09:05:00', INTERVAL 8 MINUTE)),
-(9, 18, DATE_ADD('2026-03-01 09:00:00', INTERVAL 9 MINUTE)),
-(9, 19, DATE_ADD('2026-03-01 09:05:00', INTERVAL 9 MINUTE)),
-(10, 20, DATE_ADD('2026-03-01 09:00:00', INTERVAL 10 MINUTE)),
-(10, 21, DATE_ADD('2026-03-01 09:05:00', INTERVAL 10 MINUTE)),
-(11, 22, DATE_ADD('2026-03-01 09:00:00', INTERVAL 11 MINUTE)),
-(11, 23, DATE_ADD('2026-03-01 09:05:00', INTERVAL 11 MINUTE)),
-(12, 24, DATE_ADD('2026-03-01 09:00:00', INTERVAL 12 MINUTE)),
-(12, 25, DATE_ADD('2026-03-01 09:05:00', INTERVAL 12 MINUTE)),
-(13, 26, DATE_ADD('2026-03-01 09:00:00', INTERVAL 13 MINUTE)),
-(13, 27, DATE_ADD('2026-03-01 09:05:00', INTERVAL 13 MINUTE)),
-(14, 28, DATE_ADD('2026-03-01 09:00:00', INTERVAL 14 MINUTE)),
-(14, 29, DATE_ADD('2026-03-01 09:05:00', INTERVAL 14 MINUTE)),
-(15, 30, DATE_ADD('2026-03-01 09:00:00', INTERVAL 15 MINUTE)),
-(15, 31, DATE_ADD('2026-03-01 09:05:00', INTERVAL 15 MINUTE)),
-(16, 32, DATE_ADD('2026-03-01 09:00:00', INTERVAL 16 MINUTE)),
-(16, 33, DATE_ADD('2026-03-01 09:05:00', INTERVAL 16 MINUTE)),
-(17, 34, DATE_ADD('2026-03-01 09:00:00', INTERVAL 17 MINUTE)),
-(17, 35, DATE_ADD('2026-03-01 09:05:00', INTERVAL 17 MINUTE)),
-(18, 36, DATE_ADD('2026-03-01 09:00:00', INTERVAL 18 MINUTE)),
-(18, 37, DATE_ADD('2026-03-01 09:05:00', INTERVAL 18 MINUTE)),
-(19, 38, DATE_ADD('2026-03-01 09:00:00', INTERVAL 19 MINUTE)),
-(19, 39, DATE_ADD('2026-03-01 09:05:00', INTERVAL 19 MINUTE)),
-(20, 40, DATE_ADD('2026-03-01 09:00:00', INTERVAL 20 MINUTE)),
-(20, 1, DATE_ADD('2026-03-01 09:05:00', INTERVAL 20 MINUTE));
+INSERT INTO r4_albums (album_id, name, artist_id)
+SELECT DISTINCT album_id, album_name, artist_id FROM flat_user_likes;
 
--- 13. USER_LIKES (50 rows)
-INSERT INTO user_likes (user_id, song_id, liked_at) VALUES
-(1, 1, DATE_ADD('2026-03-10 10:00:00', INTERVAL 1 MINUTE)),
-(1, 9, DATE_ADD('2026-03-10 10:15:00', INTERVAL 1 MINUTE)),
-(2, 2, DATE_ADD('2026-03-10 10:00:00', INTERVAL 2 MINUTE)),
-(2, 10, DATE_ADD('2026-03-10 10:15:00', INTERVAL 2 MINUTE)),
-(3, 3, DATE_ADD('2026-03-10 10:00:00', INTERVAL 3 MINUTE)),
-(3, 11, DATE_ADD('2026-03-10 10:15:00', INTERVAL 3 MINUTE)),
-(4, 4, DATE_ADD('2026-03-10 10:00:00', INTERVAL 4 MINUTE)),
-(4, 12, DATE_ADD('2026-03-10 10:15:00', INTERVAL 4 MINUTE)),
-(5, 5, DATE_ADD('2026-03-10 10:00:00', INTERVAL 5 MINUTE)),
-(5, 13, DATE_ADD('2026-03-10 10:15:00', INTERVAL 5 MINUTE)),
-(6, 6, DATE_ADD('2026-03-10 10:00:00', INTERVAL 6 MINUTE)),
-(6, 14, DATE_ADD('2026-03-10 10:15:00', INTERVAL 6 MINUTE)),
-(7, 7, DATE_ADD('2026-03-10 10:00:00', INTERVAL 7 MINUTE)),
-(7, 15, DATE_ADD('2026-03-10 10:15:00', INTERVAL 7 MINUTE)),
-(8, 8, DATE_ADD('2026-03-10 10:00:00', INTERVAL 8 MINUTE)),
-(8, 16, DATE_ADD('2026-03-10 10:15:00', INTERVAL 8 MINUTE)),
-(9, 9, DATE_ADD('2026-03-10 10:00:00', INTERVAL 9 MINUTE)),
-(9, 17, DATE_ADD('2026-03-10 10:15:00', INTERVAL 9 MINUTE)),
-(10, 10, DATE_ADD('2026-03-10 10:00:00', INTERVAL 10 MINUTE)),
-(10, 18, DATE_ADD('2026-03-10 10:15:00', INTERVAL 10 MINUTE)),
-(11, 11, DATE_ADD('2026-03-10 10:00:00', INTERVAL 11 MINUTE)),
-(11, 19, DATE_ADD('2026-03-10 10:15:00', INTERVAL 11 MINUTE)),
-(12, 12, DATE_ADD('2026-03-10 10:00:00', INTERVAL 12 MINUTE)),
-(12, 20, DATE_ADD('2026-03-10 10:15:00', INTERVAL 12 MINUTE)),
-(13, 13, DATE_ADD('2026-03-10 10:00:00', INTERVAL 13 MINUTE)),
-(13, 21, DATE_ADD('2026-03-10 10:15:00', INTERVAL 13 MINUTE)),
-(14, 14, DATE_ADD('2026-03-10 10:00:00', INTERVAL 14 MINUTE)),
-(14, 22, DATE_ADD('2026-03-10 10:15:00', INTERVAL 14 MINUTE)),
-(15, 15, DATE_ADD('2026-03-10 10:00:00', INTERVAL 15 MINUTE)),
-(15, 23, DATE_ADD('2026-03-10 10:15:00', INTERVAL 15 MINUTE)),
-(16, 16, DATE_ADD('2026-03-10 10:00:00', INTERVAL 16 MINUTE)),
-(16, 24, DATE_ADD('2026-03-10 10:15:00', INTERVAL 16 MINUTE)),
-(17, 17, DATE_ADD('2026-03-10 10:00:00', INTERVAL 17 MINUTE)),
-(17, 25, DATE_ADD('2026-03-10 10:15:00', INTERVAL 17 MINUTE)),
-(18, 18, DATE_ADD('2026-03-10 10:00:00', INTERVAL 18 MINUTE)),
-(18, 26, DATE_ADD('2026-03-10 10:15:00', INTERVAL 18 MINUTE)),
-(19, 19, DATE_ADD('2026-03-10 10:00:00', INTERVAL 19 MINUTE)),
-(19, 27, DATE_ADD('2026-03-10 10:15:00', INTERVAL 19 MINUTE)),
-(20, 20, DATE_ADD('2026-03-10 10:00:00', INTERVAL 20 MINUTE)),
-(20, 28, DATE_ADD('2026-03-10 10:15:00', INTERVAL 20 MINUTE)),
-(21, 21, DATE_ADD('2026-03-10 10:00:00', INTERVAL 21 MINUTE)),
-(21, 29, DATE_ADD('2026-03-10 10:15:00', INTERVAL 21 MINUTE)),
-(22, 22, DATE_ADD('2026-03-10 10:00:00', INTERVAL 22 MINUTE)),
-(22, 30, DATE_ADD('2026-03-10 10:15:00', INTERVAL 22 MINUTE)),
-(23, 23, DATE_ADD('2026-03-10 10:00:00', INTERVAL 23 MINUTE)),
-(23, 31, DATE_ADD('2026-03-10 10:15:00', INTERVAL 23 MINUTE)),
-(24, 24, DATE_ADD('2026-03-10 10:00:00', INTERVAL 24 MINUTE)),
-(24, 32, DATE_ADD('2026-03-10 10:15:00', INTERVAL 24 MINUTE)),
-(25, 25, DATE_ADD('2026-03-10 10:00:00', INTERVAL 25 MINUTE)),
-(25, 33, DATE_ADD('2026-03-10 10:15:00', INTERVAL 25 MINUTE));
+INSERT INTO r5_songs (song_id, name, length, album_id)
+SELECT DISTINCT song_id, song_name, length, album_id FROM flat_user_likes;
 
--- 14. LISTENING_HISTORY (240 rows via WITH RECURSIVE CTE - satisfies >= 200 rows requirement)
-INSERT INTO listening_history (user_id, song_id, listened_at)
-WITH RECURSIVE seq(n) AS (
-    SELECT 0
-    UNION ALL
-    SELECT n + 1 FROM seq WHERE n < 239
-)
+INSERT INTO r6_user_likes (user_id, song_id, liked_at)
+SELECT DISTINCT user_id, song_id, liked_at FROM flat_user_likes;
+
 SELECT
-    (n DIV 8) + 1 AS user_id,
-    ((n * 3) MOD 40) + 1 AS song_id,
-    DATE_ADD('2026-04-01 08:00:00', INTERVAL n MINUTE) AS listened_at
-FROM seq;
+    (SELECT COUNT(*) FROM flat_user_likes) AS flat_row_count,
+    (SELECT COUNT(*)
+     FROM r6_user_likes l
+     JOIN r2_users u              ON l.user_id = u.id
+     JOIN r1_subscription_plans p ON u.subscription_plan_id = p.subs_id
+     JOIN r5_songs s              ON l.song_id = s.song_id
+     JOIN r4_albums al            ON s.album_id = al.album_id
+     JOIN r3_artists ar           ON al.artist_id = ar.artist_id) AS joined_row_count;
+
+WITH reconstructed AS (
+    SELECT
+        u.id AS user_id,
+        u.name AS user_name,
+        u.email,
+        p.subs_id AS subscription_plan_id,
+        p.name AS plan_name,
+        s.song_id,
+        s.name AS song_name,
+        s.length,
+        al.album_id,
+        al.name AS album_name,
+        ar.artist_id,
+        ar.name AS artist_name,
+        l.liked_at
+    FROM r6_user_likes l
+    JOIN r2_users u              ON l.user_id = u.id
+    JOIN r1_subscription_plans p ON u.subscription_plan_id = p.subs_id
+    JOIN r5_songs s              ON l.song_id = s.song_id
+    JOIN r4_albums al            ON s.album_id = al.album_id
+    JOIN r3_artists ar           ON al.artist_id = ar.artist_id
+)
+SELECT 'Missing from reconstructed' AS diff_type, f.*
+FROM flat_user_likes f
+LEFT JOIN reconstructed r
+  ON f.user_id = r.user_id AND f.user_name = r.user_name AND f.email = r.email
+ AND f.subscription_plan_id = r.subscription_plan_id AND f.plan_name = r.plan_name
+ AND f.song_id = r.song_id AND f.song_name = r.song_name AND f.length = r.length
+ AND f.album_id = r.album_id AND f.album_name = r.album_name
+ AND f.artist_id = r.artist_id AND f.artist_name = r.artist_name
+ AND f.liked_at = r.liked_at
+WHERE r.user_id IS NULL
+UNION ALL
+SELECT 'Spurious in reconstructed' AS diff_type, r.*
+FROM reconstructed r
+LEFT JOIN flat_user_likes f
+  ON f.user_id = r.user_id AND f.user_name = r.user_name AND f.email = r.email
+ AND f.subscription_plan_id = r.subscription_plan_id AND f.plan_name = r.plan_name
+ AND f.song_id = r.song_id AND f.song_name = r.song_name AND f.length = r.length
+ AND f.album_id = r.album_id AND f.album_name = r.album_name
+ AND f.artist_id = r.artist_id AND f.artist_name = r.artist_name
+ AND f.liked_at = r.liked_
