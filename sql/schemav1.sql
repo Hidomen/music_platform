@@ -1,5 +1,5 @@
 DROP SCHEMA IF EXISTS music_platform;
-CREATE SCHEMA music_platform CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE SCHEMA music_platform;
 USE music_platform;
 
 CREATE TABLE genre (
@@ -20,29 +20,26 @@ CREATE TABLE user (
     password_hash        VARCHAR(255) NOT NULL,
     joined_at            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     
-    CONSTRAINT fk_user_plan FOREIGN KEY (subscription_plan_id) 
-        REFERENCES subscription_plans(subs_id) 
-        ON DELETE RESTRICT 
+    FOREIGN KEY (subscription_plan_id) REFERENCES subscription_plans(subs_id)
+        ON DELETE RESTRICT
         ON UPDATE CASCADE,
-    CONSTRAINT chk_user_email CHECK (email LIKE '%_@__%.__%')
+    CHECK (email LIKE '%_@__%.__%')
 );
 
 CREATE TABLE artist (
     artist_id   BIGINT UNSIGNED PRIMARY KEY,
     name        VARCHAR(100) NOT NULL UNIQUE,
     
-    CONSTRAINT fk_artist_user FOREIGN KEY (artist_id) 
-        REFERENCES user(id) 
-        ON DELETE CASCADE 
+    FOREIGN KEY (artist_id) REFERENCES user(id)
+        ON DELETE CASCADE
         ON UPDATE CASCADE
 );
 
 CREATE TABLE regular_user (
     user_id     BIGINT UNSIGNED PRIMARY KEY,
     
-    CONSTRAINT fk_regular_user FOREIGN KEY (user_id) 
-        REFERENCES user(id) 
-        ON DELETE CASCADE 
+    FOREIGN KEY (user_id) REFERENCES user(id)
+        ON DELETE CASCADE
         ON UPDATE CASCADE
 );
 
@@ -51,11 +48,10 @@ CREATE TABLE playlists (
     user_id     BIGINT UNSIGNED NOT NULL,
     is_public   TINYINT(1) NOT NULL DEFAULT 1,
     
-    CONSTRAINT fk_playlist_user FOREIGN KEY (user_id) 
-        REFERENCES user(id)
+    FOREIGN KEY (user_id) REFERENCES user(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
-    CONSTRAINT chk_playlist_public CHECK (is_public IN (0, 1))
+    CHECK (is_public IN (0, 1))
 );
 
 CREATE TABLE albums (
@@ -63,8 +59,7 @@ CREATE TABLE albums (
     name        VARCHAR(50) NOT NULL,
     artist_id   BIGINT UNSIGNED NOT NULL,
     
-    CONSTRAINT fk_album_artist FOREIGN KEY (artist_id) 
-        REFERENCES artist(artist_id)
+    FOREIGN KEY (artist_id) REFERENCES artist(artist_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
@@ -75,26 +70,22 @@ CREATE TABLE songs (
     length      INT UNSIGNED NOT NULL,
     album_id    BIGINT UNSIGNED NOT NULL,
     
-    CONSTRAINT fk_song_album FOREIGN KEY (album_id) 
-        REFERENCES albums(album_id)
+    FOREIGN KEY (album_id) REFERENCES albums(album_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
-    CONSTRAINT chk_song_length CHECK (length > 0)
+    CHECK (length > 0)
 );
 
 CREATE TABLE lyrics (
     song_id     BIGINT UNSIGNED PRIMARY KEY,
     lyrics      TEXT NOT NULL,
     
-    CONSTRAINT fk_lyrics_song FOREIGN KEY (song_id) 
-        REFERENCES songs(song_id)
+    FOREIGN KEY (song_id) REFERENCES songs(song_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
 
--- ============================================================================
--- RELATIONS (M:N Junction Tables)
--- ============================================================================
+-- RELATIONS
 
 CREATE TABLE user_follows (
     follower_id BIGINT UNSIGNED NOT NULL,
@@ -103,15 +94,13 @@ CREATE TABLE user_follows (
     
     PRIMARY KEY (follower_id, followed_id),
     
-    CONSTRAINT fk_follows_follower FOREIGN KEY (follower_id) 
-        REFERENCES user(id) 
-        ON DELETE CASCADE 
+    FOREIGN KEY (follower_id) REFERENCES user(id)
+        ON DELETE CASCADE
         ON UPDATE CASCADE,
-    CONSTRAINT fk_follows_followed FOREIGN KEY (followed_id) 
-        REFERENCES user(id) 
-        ON DELETE CASCADE 
+    FOREIGN KEY (followed_id) REFERENCES user(id)
+        ON DELETE CASCADE
         ON UPDATE CASCADE,
-    CONSTRAINT chk_no_self_follow CHECK (follower_id <> followed_id)
+    CHECK (follower_id <> followed_id)
 );
 
 CREATE TABLE song_genres (
@@ -120,12 +109,10 @@ CREATE TABLE song_genres (
     
     PRIMARY KEY (song_id, genre_id),
     
-    CONSTRAINT fk_sg_song FOREIGN KEY (song_id) 
-        REFERENCES songs(song_id)
+    FOREIGN KEY (song_id) REFERENCES songs(song_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
-    CONSTRAINT fk_sg_genre FOREIGN KEY (genre_id) 
-        REFERENCES genre(id)
+    FOREIGN KEY (genre_id) REFERENCES genre(id)
         ON DELETE RESTRICT
         ON UPDATE RESTRICT
 );
@@ -137,12 +124,10 @@ CREATE TABLE playlist_songs (
     
     PRIMARY KEY (playlist_id, song_id),
     
-    CONSTRAINT fk_ps_playlist FOREIGN KEY (playlist_id) 
-        REFERENCES playlists(playlist_id)
+    FOREIGN KEY (playlist_id) REFERENCES playlists(playlist_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
-    CONSTRAINT fk_ps_song FOREIGN KEY (song_id) 
-        REFERENCES songs(song_id)
+    FOREIGN KEY (song_id) REFERENCES songs(song_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
@@ -154,12 +139,10 @@ CREATE TABLE user_likes (
     
     PRIMARY KEY (user_id, song_id),
     
-    CONSTRAINT fk_likes_user FOREIGN KEY (user_id) 
-        REFERENCES user(id)
+    FOREIGN KEY (user_id) REFERENCES user(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
-    CONSTRAINT fk_likes_song FOREIGN KEY (song_id) 
-        REFERENCES songs(song_id)
+    FOREIGN KEY (song_id) REFERENCES songs(song_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
@@ -171,12 +154,10 @@ CREATE TABLE listening_history (
     
     PRIMARY KEY (user_id, song_id, listened_at),
     
-    CONSTRAINT fk_lh_user FOREIGN KEY (user_id) 
-        REFERENCES user(id)
+    FOREIGN KEY (user_id) REFERENCES user(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
-    CONSTRAINT fk_lh_song FOREIGN KEY (song_id) 
-        REFERENCES songs(song_id)
+    FOREIGN KEY (song_id) REFERENCES songs(song_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
