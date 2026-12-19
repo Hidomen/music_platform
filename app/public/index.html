@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Platform</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#121212; color:#fff; margin:0; }
+  header { background:#000; padding:12px 20px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { margin:0; font-size:20px; color:#1db954; }
+  nav button { background:none; border:none; color:#b3b3b3; font-size:15px; cursor:pointer; margin-right:10px; }
+  nav button.active { color:#fff; border-bottom:2px solid #1db954; }
+  main { padding:20px; max-width:900px; margin:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid #282828; font-size:14px; }
+  th { color:#b3b3b3; }
+  button.b { background:#1db954; color:#000; border:none; border-radius:14px; padding:4px 12px; cursor:pointer; }
+  button.g { background:#333; color:#fff; border:none; border-radius:14px; padding:4px 10px; cursor:pointer; }
+  select, input { background:#282828; color:#fff; border:none; padding:5px; border-radius:4px; }
+  .card { background:#181818; padding:12px; border-radius:8px; margin-bottom:12px; }
+  #msg { color:#1db954; height:20px; margin-bottom:8px; }
+  .heart { cursor:pointer; font-size:18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>♪ Music Platform</h1>
+  <nav>
+    <button id="t-songs" class="active" onclick="show('songs')">Şarkılar</button>
+    <button id="t-playlists" onclick="show('playlists')">Çalma Listeleri</button>
+    <button id="t-history" onclick="show('history')">Geçmiş</button>
+  </nav>
+  <div>Kullanıcı: <select id="user" onchange="refresh()"></select></div>
+</header>
+<main>
+  <div id="msg"></div>
+  <div id="view"></div>
+</main>
+
+<script>
+let tab = 'songs', userId = null, songs = [];
+
+const api = async (url, method = 'GET', body) => {
+  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json();
+  if (!r.ok) { msg('Hata: ' + data.error); throw new Error(data.error); }
+  return data;
+};
+const msg = (t) => { document.getElementById('msg').textContent = t; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = (sec) => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+
+async function init() {
+  const users = await api('/api/users');
+  document.getElementById('user').innerHTML =
+    users.map((u) => `<option value="${u.id}">${esc(u.name)} (${esc(u.plan)})</option>`).join('');
+  refresh();
+}
+function show(t) {
+  tab = t;
+  ['songs', 'playlists', 'history'].forEach((x) =>
+    document.getElementById('t-' + x).classList.toggle('active', x === t));
+  refresh();
+}
+async function refresh() {
+  userId = document.getElementById('user').value;
+  msg('');
+  if (tab === 'songs') await renderSongs();
+  if (tab === 'playlists') await renderPlaylists();
+  if (tab === 'history') await renderHistory();
+}
+
+async function renderSongs() {
+  songs = await api('/api/songs?user=' + userId);
+  document.getElementById('view').innerHTML = `<table>
+    <tr><th></th><th>Şarkı</th><th>Sanatçı</th><th>Albüm</th><th>Tür</th><th>Süre</th><th>Beğeni</th><th></th></tr>
+    ${songs.map((s) => `<tr>
+      <td><button class="b" onclick="listen(${s.song_id})">▶</button></td>
+      <td>${esc(s.song_name)}</td><td>${esc(s.artist_name)}</td><td>${esc(s.album_name)}</td>
+      <td>${esc(s.genres || '')}</td><td>${fmt(s.duration_seconds)}</td>
+      <td><span class="heart" onclick="like(${s.song_id})">${s.liked ? '❤️' : '🤍'}</span> ${s.likes}</td>
+      <td><button class="g" onclick="lyrics(${s.song_id})">Sözler</button></td></tr>`).join('')}
+  </table>`;
+}
+async function listen(id) {
+  await api('/api/listen', 'POST', { userId, songId: id });
+  const s = songs.find((x) => x.song_id === id);
+  msg('Çalıyor: ' + s.song_name + ' — ' + s.artist_name);
+}
+async function like(id) { await api('/api/like', 'POST', { userId, songId: id }); renderSongs(); }
+async function lyrics(id) { msg((await api(`/api/songs/${id}/lyrics`)).lyrics); }
+
+async function renderPlaylists() {
+  const [lists, all] = await Promise.all([api('/api/playlists/' + userId), api('/api/songs?user=' + userId)]);
+  const options = all.map((s) => `<option value="${s.song_id}">${esc(s.song_name)}</option>`).join('');
+  document.getElementById('view').innerHTML = `
+    <div class="card"><label><input type="checkbox" id="pub" checked> Herkese açık</label>
+      <button class="b" onclick="newList()">+ Yeni liste</button></div>
+    ${lists.map((p) => `<div class="card">
+      <h3>Çalma Listesi #${p.playlist_id} ${p.is_public ? '🌐' : '🔒'}</h3>
+      ${p.songs.length ? p.songs.map((s) => `<div>${esc(s.song_name)} — ${esc(s.artist_name)}
+        <button class="g" onclick="removeSong(${p.playlist_id},${s.song_id})">Çıkar</button></div>`).join('')
+        : '<i>Liste boş</i>'}
+      <p><select id="add-${p.playlist_id}">${options}</select>
+         <button class="b" onclick="addSong(${p.playlist_id})">Ekle</button></p>
+    </div>`).join('') || '<p>Henüz listen yok.</p>'}`;
+}
+async function newList() {
+  await api('/api/playlists', 'POST', { userId, isPublic: document.getElementById('pub').checked });
+  renderPlaylists();
+}
+async function addSong(pid) {
+  await api(`/api/playlists/${pid}/songs`, 'POST', { songId: document.getElementById('add-' + pid).value });
+  renderPlaylists();
+}
+async function removeSong(pid, sid) { await api(`/api/playlists/${pid}/songs/${sid}`, 'DELETE'); renderPlaylists(); }
+
+async function renderHistory() {
+  const rows = await api('/api/history/' + userId);
+  document.getElementById('view').innerHTML = `<table><tr><th>Tarih</th><th>Şarkı</th><th>Sanatçı</th></tr>
+    ${rows.map((r) => `<tr><td>${new Date(r.listened_at).toLocaleString('tr-TR')}</td>
+      <td>${esc(r.song_name)}</td><td>${esc(r.artist_name)}</td></tr>`).join('')}</table>`;
+}
+init();
+</script>
+</body>
+</html>
