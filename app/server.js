@@ -127,4 +127,47 @@ app.delete('/api/playlists/:id/songs/:songId', wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// GÜNCELLEME: çalma listesini herkese açık / gizli yap (sadece listenin sahibi)
+app.patch('/api/playlists/:id', wrap(async (req, res) => {
+  const [r] = await db.execute(
+    'UPDATE playlists SET is_public = ? WHERE playlist_id = ? AND user_id = ?',
+    [req.body.isPublic ? 1 : 0, req.params.id, req.body.userId]);
+  if (r.affectedRows === 0) return res.status(404).json({ error: 'Liste bulunamadı veya sana ait değil' });
+  res.json({ ok: true });
+}));
+
+// TRANSACTION: şarkıyı bir listeden diğerine taşı (önce sil, sonra ekle).
+// Her iki adım da başarılıysa COMMIT; herhangi biri başarısız olursa ROLLBACK,
+// böylece şarkı kaynak listede kalır (ortada kaybolmaz).
+app.post('/api/playlists/move', async (req, res) => {
+  const { userId, songId, fromId, toId } = req.body;
+  const conn = await db.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    const [[own]] = await conn.execute(
+      'SELECT COUNT(*) AS n FROM playlists WHERE user_id = ? AND playlist_id IN (?, ?)',
+      [userId, fromId, toId]);
+    if (String(fromId) === String(toId) || Number(own.n) !== 2) {
+      throw new Error('İki liste de sana ait ve farklı olmalı');
+    }
+
+    const [del] = await conn.execute(
+      'DELETE FROM playlist_songs WHERE playlist_id = ? AND song_id = ?', [fromId, songId]);
+    if (del.affectedRows === 0) throw new Error('Şarkı kaynak listede yok');
+
+    await conn.execute(
+      'INSERT INTO playlist_songs (playlist_id, song_id) VALUES (?, ?)', [toId, songId]);
+
+    await conn.commit();
+    res.json({ ok: true, result: 'COMMIT', message: 'Şarkı taşındı' });
+  } catch (e) {
+    await conn.rollback();
+    const reason = e.code === 'ER_DUP_ENTRY' ? 'Şarkı hedef listede zaten var' : (e.sqlMessage || e.message);
+    res.status(400).json({ ok: false, result: 'ROLLBACK', error: reason });
+  } finally {
+    conn.release();
+  }
+});
+
 app.listen(3000, () => console.log('http://localhost:3000'));

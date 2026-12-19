@@ -98,9 +98,13 @@ async function renderPlaylists() {
     <div class="card"><label><input type="checkbox" id="pub" checked> Herkese açık</label>
       <button class="b" onclick="newList()">+ Yeni liste</button></div>
     ${lists.map((p) => `<div class="card">
-      <h3>Çalma Listesi #${p.playlist_id} ${p.is_public ? '🌐' : '🔒'}</h3>
+      <h3>Çalma Listesi #${p.playlist_id}
+        <button class="g" onclick="setVis(${p.playlist_id}, ${p.is_public ? 'false' : 'true'})">${p.is_public ? '🌐 Herkese açık' : '🔒 Gizli'}</button></h3>
       ${p.songs.length ? p.songs.map((s) => `<div>${esc(s.song_name)} — ${esc(s.artist_name)}
-        <button class="g" onclick="removeSong(${p.playlist_id},${s.song_id})">Çıkar</button></div>`).join('')
+        <button class="g" onclick="removeSong(${p.playlist_id},${s.song_id})">Çıkar</button>
+        ${lists.length > 1 ? `<select id="mv-${p.playlist_id}-${s.song_id}">${lists.filter((x) => x.playlist_id !== p.playlist_id)
+          .map((x) => `<option value="${x.playlist_id}">#${x.playlist_id}</option>`).join('')}</select>
+          <button class="g" onclick="moveSong(${p.playlist_id},${s.song_id})">Taşı</button>` : ''}</div>`).join('')
         : '<i>Liste boş</i>'}
       <p><select id="add-${p.playlist_id}">${options}</select>
          <button class="b" onclick="addSong(${p.playlist_id})">Ekle</button></p>
@@ -112,6 +116,18 @@ async function newList() {
 }
 async function addSong(pid) {
   await api(`/api/playlists/${pid}/songs`, 'POST', { songId: document.getElementById('add-' + pid).value });
+  renderPlaylists();
+}
+async function setVis(pid, isPublic) {
+  try { await api('/api/playlists/' + pid, 'PATCH', { userId, isPublic }); } catch (e) {}
+  renderPlaylists();
+}
+async function moveSong(fromId, songId) {
+  const toId = document.getElementById(`mv-${fromId}-${songId}`).value;
+  try {
+    const r = await api('/api/playlists/move', 'POST', { userId, songId, fromId, toId });
+    msg(r.result + ': ' + r.message);
+  } catch (e) { msg('ROLLBACK: ' + e.message); }
   renderPlaylists();
 }
 async function removeSong(pid, sid) { await api(`/api/playlists/${pid}/songs/${sid}`, 'DELETE'); renderPlaylists(); }
