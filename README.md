@@ -1,85 +1,84 @@
-# SE 2230 Phase 3 — Music Platform
+# SE 2230 · Music Platform
 
 Section 1, Project 9.1  
 Asude Yaban, Hidayet Çayırcık, Doruk İset
 
-## Setup
+## Requirements
 
-Use a clean local MySQL server (8.0.18 or later). Open the files in
-MySQL Workbench and run each complete script as the local database administrator.
+- MySQL 8.0.18 or later on the local machine. Use MySQL Workbench or the MySQL client.
+- Node.js 22 or later and npm.
 
-| Order | File | Contents |
+## Set up MySQL
+
+On a fresh MySQL instance, open each complete script in Workbench and run it
+as the local database administrator in this order.
+
+| Order | Script | Contents |
 | --- | --- | --- |
-| 1 | `sql/01_schema.sql` | Tables and constraints |
+| 1 | `sql/01_schema.sql` | Tables, keys and constraints |
 | 2 | `sql/02_data.sql` | Sample data, including 240 listening events |
-| 3 | `sql/03_queries.sql` | 15 queries with a short question above each |
+| 3 | `sql/03_queries.sql` | 15 numbered queries |
 | 4 | `sql/04_objects.sql` | Views, procedure, function and triggers |
-| 5 | `sql/05_roles.sql` | Two roles, their grants and two local test accounts |
+| 5 | `sql/05_roles.sql` | Two test roles and the restricted application account |
 
-Script 05 returns one generated password for each test account. Keep them
-private and use them to open the two connections below. Run the scripts on
-a fresh instance if the database, roles or test accounts already exist.
+Script 05 generates a password for each of `mp_read_demo`,
+`mp_writer_demo` and `mp_app`. Copy the generated **mp_app** password for
+the next step. Keep the passwords outside source files and screenshots.
+The schema creation script does not delete an existing database.
 
-See `docs/phase3_sql_layer.pdf` for the relational algebra for Q01, Q10 and Q13
-and the test results.
+If you already ran scripts 01–04 and installed the earlier Flask demo on
+the same database, run only the `CREATE USER 'mp_app'@'localhost'` statement
+and its `mp_app` grants from script 05, provided the new account has not
+already been created.
 
-## Test the roles
+Optional checks after setup:
 
-Run each statement separately in Workbench. Each account uses its own
-connection on the same local server.
+- `sql/06_normalization_check.sql` checks the Phase 2 sample in one session.
+  Expected counts are 24 flat rows, 24 joined rows, 0 missing and 0 extra.
+- `sql/07_index_example.sql` compares EXPLAIN before and after adding the
+  listening timestamp index. Run it once per clean setup.
 
-**Catalog reader — `mp_read_demo`**
+## Run the application
 
-```sql
-SELECT CURRENT_ROLE();
-SELECT * FROM music_platform.v_public_user_profiles LIMIT 3;
-SELECT * FROM music_platform.v_song_catalog LIMIT 3;
-SELECT email, password_hash FROM music_platform.user LIMIT 1;
+Open PowerShell in the extracted project folder and run:
+
+```powershell
+cd app
+npm ci
+$env:DB_USER = "mp_app"
+$env:DB_HOST = "127.0.0.1"
+$env:DB_PASS = Read-Host "mp_app password from 05_roles.sql"
+npm start
 ```
 
-The role is `mp_catalog_reader`. Both views are readable. The last query
-returns error 1142 because the role has no access to the user table.
+On macOS or Linux, the equivalent is:
 
-**Listening writer — `mp_writer_demo`**
-
-```sql
-SELECT CURRENT_ROLE();
-START TRANSACTION;
-CALL music_platform.sp_record_listen(1, 1, '2026-04-01 12:00:00');
-COMMIT;
-
-CALL music_platform.sp_record_listen(1, 1, '2025-12-31 12:00:00');
-
-INSERT INTO music_platform.listening_history (user_id, song_id, listened_at)
-VALUES (1, 1, '2026-04-02 12:00:00');
+```sh
+cd app
+npm ci
+export DB_USER=mp_app DB_HOST=127.0.0.1
+read -rs DB_PASS
+export DB_PASS
+npm start
 ```
 
-The role is `mp_listen_writer`. The first call adds an event. Use an unused
-timestamp if repeating it. The second call returns error 1644 because the
-event is dated before account creation. The direct insert returns error 1142.
+Open <http://localhost:3000/> and keep the terminal open. The local demo
+uses MySQL on port 3306. Choose a sample listener, then use **Şarkılar**,
+**Çalma Listeleri**, and **Geçmiş**. The play button records a listening
+event for that listener.
 
-## Check the function and audit trigger
+## Verify the transaction
 
-Run as the database administrator.
+On the seeded demo database, open a second terminal in `app/`. Set
+`DB_USER` and `DB_PASS` as above and run `node test_transaction.js` while
+the server is running. The test updates the demo data.
 
-```sql
-USE music_platform;
-SELECT fn_song_like_count(1) AS song_1_likes,
-       fn_song_like_count(24) AS song_24_likes;
+- A move to a playlist that already contains the song returns ROLLBACK.
+  The song stays in its original playlist.
+- A valid move returns COMMIT. The song leaves the source playlist and
+  appears in the destination playlist.
+- A move to a different user's playlist returns ROLLBACK.
+- The visibility update sets the source playlist to private.
 
-START TRANSACTION;
-UPDATE playlists SET is_public = 0 WHERE playlist_id = 1;
-UPDATE playlists SET is_public = 0 WHERE playlist_id = 1;
-SELECT playlist_id, old_is_public, new_is_public
-FROM playlist_visibility_audit WHERE playlist_id = 1;
-ROLLBACK;
-```
-
-The function returns 3 and 0. The audit query returns one row for the
-change from 1 to 0. The rollback restores the original visibility.
-
-## Schema note
-
-The Phase 2 tables are used here. Both follow foreign keys use RESTRICT
-so MySQL can enforce the self-follow CHECK. To delete an account with
-follows, remove its follow rows first.
+For the ER diagram, design and test results, see `docs/er_diagram.png`
+and `docs/report.pdf`.
